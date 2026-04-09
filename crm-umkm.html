@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>CRM UMKM</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:#F1F5F9;min-height:100vh;color:#1E293B}
+#app{max-width:480px;margin:0 auto;position:relative;min-height:100vh;padding-bottom:80px}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,#134E4A 0%,#0F766E 100%);color:#fff;padding:20px 20px 28px;position:sticky;top:0;z-index:100}
+.header h2{font-size:20px;font-weight:900;margin:4px 0 0}
+.header p{font-size:13px;opacity:.8;margin:0}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.08);margin-bottom:12px}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.stat-label{font-size:11px;color:#94A3B8;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-value{font-size:20px;font-weight:900;color:#1E293B;margin-bottom:2px}
+.stat-sub{font-size:11px}
+
+/* ── BUTTONS ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;width:100%}
+.btn-primary{background:#0F766E;color:#fff}
+.btn-primary:active{opacity:.85}
+.btn-secondary{background:#CCFBF1;color:#0F766E}
+.btn-danger{background:#FEE2E2;color:#EF4444}
+.btn-gray{background:#F1F5F9;color:#475569}
+.btn-wa{background:#25D366;color:#fff;text-decoration:none}
+.btn-sm{border:none;border-radius:8px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;background:#0F766E;color:#fff}
+.btn-row{display:flex;gap:10px;margin-top:4px}
+.btn-row .btn{flex:1}
+
+/* ── INPUTS ── */
+.input-group{margin-bottom:14px}
+.input-label{font-size:13px;font-weight:600;color:#475569;margin-bottom:4px;display:block}
+input,select,textarea{border:1.5px solid #E2E8F0;border-radius:10px;padding:12px 14px;font-size:14px;width:100%;font-family:inherit;background:#fff;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:#0F766E}
+textarea{resize:none;min-height:80px}
+.input-icon-wrap{position:relative}
+.input-icon-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94A3B8}
+.input-icon-wrap input{padding-left:38px}
+.input-eye-wrap{position:relative}
+.input-eye-wrap input{padding-right:44px}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94A3B8;padding:4px}
+
+/* ── BADGE ── */
+.badge{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;display:inline-block}
+
+/* ── BOTTOM NAV ── */
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;box-shadow:0 -2px 12px rgba(0,0,0,.08);display:flex;z-index:150}
+.nav-item{flex:1;padding:10px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:none;cursor:pointer;color:#94A3B8;font-weight:500;font-size:11px;font-family:inherit;border-top:2px solid transparent;transition:color .2s}
+.nav-item.active{color:#0F766E;border-top-color:#0F766E;font-weight:700}
+
+/* ── FAB ── */
+#fab{position:fixed;bottom:90px;right:calc(50% - 220px);background:linear-gradient(135deg,#0F766E,#134E4A);color:#fff;border:none;border-radius:50%;width:56px;height:56px;cursor:pointer;box-shadow:0 4px 16px rgba(15,118,110,.4);z-index:200;display:flex;align-items:center;justify-content:center;font-size:26px}
+@media(max-width:480px){#fab{right:20px}}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:flex-end;justify-content:center}
+.modal-box{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:20px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:18px;font-weight:800;color:#1E293B}
+.modal-close{background:none;border:none;cursor:pointer;padding:4px;color:#94A3B8}
+
+/* ── AUTH ── */
+#auth-screen{min-height:100vh;background:linear-gradient(160deg,#134E4A 0%,#0F766E 50%,#CCFBF1 100%);display:flex;align-items:center;justify-content:center;padding:20px;max-width:100%}
+.auth-card{background:#fff;border-radius:24px;padding:28px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo-icon{width:60px;height:60px;background:linear-gradient(135deg,#0F766E,#134E4A);border-radius:16px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.auth-logo h1{font-size:22px;font-weight:900;color:#1E293B;margin:0}
+.auth-logo p{font-size:13px;color:#94A3B8;margin:4px 0 0}
+.auth-tabs{display:flex;background:#F1F5F9;border-radius:12px;padding:3px;margin-bottom:24px}
+.auth-tab{flex:1;padding:9px 0;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;transition:all .2s;background:none;color:#94A3B8}
+.auth-tab.active{background:#0F766E;color:#fff}
+.auth-hint{margin-top:20px;padding:12px;background:#CCFBF1;border-radius:10px;font-size:12px;color:#134E4A;text-align:center}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{margin-bottom:4px}
+.progress-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.progress-label{font-size:13px;color:#475569}
+.progress-pct{font-size:13px;font-weight:700;color:#0F766E}
+.progress-track{background:#F1F5F9;border-radius:8px;height:10px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,#0F766E,#134E4A);border-radius:8px;transition:width .5s}
+.progress-vals{display:flex;justify-content:space-between;margin-top:4px}
+.progress-vals span{font-size:11px;color:#94A3B8}
+
+/* ── BAR CHART ── */
+.barchart{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:8px}
+.barchart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.barchart-bar{width:100%;border-radius:4px 4px 0 0;transition:height .3s;background:#CCFBF1}
+.barchart-bar.current{background:#0F766E}
+.barchart-label{font-size:10px;color:#94A3B8;text-align:center}
+
+/* ── AVATAR ── */
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0}
+
+/* ── ALERTS ── */
+.alert{border-radius:14px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.alert-warn{background:#FEF3C7;border:1.5px solid #F59E0B}
+.alert-text{font-weight:800;font-size:14px;color:#1E293B}
+.alert-sub{font-size:12px;color:#475569}
+.error-box{background:#FEE2E2;color:#EF4444;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:12px;font-weight:600}
+
+/* ── TX LIST ── */
+.tx-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F1F5F9}
+.tx-row:last-child{border-bottom:none}
+.tx-amount{font-weight:800;font-size:15px;color:#0F766E}
+
+/* ── CUSTOMER CARD ── */
+.cust-card{display:flex;justify-content:space-between;align-items:flex-start}
+.cust-info{display:flex;gap:12px;align-items:center}
+.cust-meta{text-align:right}
+.cust-total{font-size:15px;font-weight:800;color:#0F766E}
+.cust-txcount{font-size:12px;color:#94A3B8;margin-top:2px}
+
+/* ── FOLLOW UP ── */
+.fu-card{border-left:4px solid}
+.fu-meta{display:flex;justify-content:space-between;font-size:12px;color:#94A3B8;margin-bottom:12px}
+
+/* ── SECTION HEADER ── */
+.section-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 16px}
+
+/* ── ICON BOX ── */
+.icon-box{background:#CCFBF1;border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:center}
+
+/* ── SEARCH BAR IN HEADER ── */
+.header-search{position:relative;margin-top:14px}
+.header-search input{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);border-radius:10px;padding:10px 14px 10px 38px}
+.header-search input::placeholder{color:rgba(255,255,255,.6)}
+.header-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+
+/* ── LOGOUT BTN ── */
+#logout-btn{position:fixed;top:0;right:0;z-index:200;background:none;border:none;cursor:pointer;padding:10px;color:rgba(255,255,255,.7)}
+
+/* ── PAGE CONTENT ── */
+.page-content{padding:16px 16px 0}
+.page{display:none}.page.active{display:block}
+
+/* ── SALES DAY GROUP ── */
+.sales-day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sales-day-total{font-weight:900;font-size:16px;color:#0F766E}
+.sales-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #F1F5F9}
+.sales-row-left{display:flex;gap:8px;align-items:center}
+.del-tx-btn{background:#FEE2E2;border:none;border-radius:6px;padding:5px 8px;cursor:pointer;color:#EF4444;display:flex}
+
+/* ── FILTER TABS ── */
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-tab{padding:6px 14px;border-radius:20px;border:1px solid #E2E8F0;background:none;color:#94A3B8;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;transition:all .2s}
+.filter-tab.active{background:#0F766E;color:#fff;border-color:#0F766E}
+
+/* ── MINI GRID (stats 2col) ── */
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.mini-stat{background:#F8FAFC;border-radius:10px;padding:10px 8px;text-align:center}
+.mini-stat-label{font-size:10px;color:#94A3B8;font-weight:600;margin-bottom:4px}
+.mini-stat-val{font-size:13px;font-weight:800;color:#1E293B}
+
+/* ── DETAIL MODAL ── */
+.detail-avatar{text-align:center;margin-bottom:20px}
+.detail-name{font-size:18px;font-weight:900;margin:12px 0 4px}
+.detail-phone{color:#94A3B8}
+.detail-stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.detail-note{background:#F8FAFC;border-radius:10px;padding:12px;margin-bottom:16px;font-size:13px;color:#475569}
+.detail-actions{display:flex;gap:10px}
+.detail-actions a,.detail-actions button{flex:1}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:40px 20px;color:#94A3B8}
+.empty-icon{font-size:40px;margin-bottom:8px}
+
+/* ── SALES SUMMARY ── */
+.sales-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sales-sum-item{background:#F8FAFC;border-radius:10px;padding:10px}
+.sales-sum-label{font-size:11px;color:#94A3B8;margin-bottom:2px}
+.sales-sum-val{font-size:15px;font-weight:800;color:#0F766E}
+
+/* ── FU STATS ── */
+.fu-stat-warn{background:#FEF3C7;color:#92400E}
+.fu-stat-danger{background:#FEE2E2;color:#991B1B}
+.no-hp-box{background:#F1F5F9;border-radius:10px;padding:10px;text-align:center;font-size:13px;color:#94A3B8}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  AUTH SCREEN                               -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg width="32" height="32" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      </div>
+      <h1>CRM UMKM</h1>
+      <p>Kelola bisnis Anda dengan mudah</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Masuk</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Daftar</button>
+    </div>
+    <div id="auth-nama-group" class="input-group" style="display:none">
+      <label class="input-label">Nama Lengkap</label>
+      <input id="auth-nama" type="text" placeholder="Nama usaha / pemilik"/>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Email</label>
+      <input id="auth-email" type="email" placeholder="email@usaha.com"/>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <div class="input-eye-wrap">
+        <input id="auth-pass" type="password" placeholder="Password Anda" onkeydown="if(event.key==='Enter')doAuth()"/>
+        <button class="eye-btn" onclick="toggleEye('auth-pass',this)">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="auth-error" class="error-box" style="display:none"></div>
+    <button class="btn btn-primary" onclick="doAuth()" id="auth-btn">Masuk</button>
+    <div class="auth-hint">💡 Demo: Daftar akun baru untuk mulai mencoba</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  MAIN APP                                  -->
+<!-- ═══════════════════════════════════════════ -->
+<div id="app" style="display:none">
+  <button id="logout-btn" onclick="doLogout()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+  </button>
+
+  <!-- HOME PAGE -->
+  <div id="page-home" class="page active">
+    <div class="header" id="home-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <p id="home-date"></p>
+          <h2 id="home-greeting"></h2>
+        </div>
+        <div style="background:rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;text-align:center">
+          <p style="font-size:10px;opacity:.8;margin-bottom:2px">Hari ini</p>
+          <p id="home-today-total" style="font-size:16px;font-weight:800"></p>
+        </div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="card-grid" id="home-stats"></div>
+      <div class="card"><h3 style="font-size:14px;font-weight:800;margin-bottom:14px">🎯 Progress Target Harian</h3><div id="home-progress"></div></div>
+      <div class="card"><h3 style="font-size:14px;font-weight:800;margin-bottom:4px">📊 Sales 7 Hari Terakhir</h3><div id="home-chart" class="barchart"></div></div>
+      <div id="home-followup-alert"></div>
+      <div class="card"><h3 style="font-size:14px;font-weight:800;margin-bottom:12px">🧾 Transaksi Terakhir</h3><div id="home-recent-tx"></div></div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER PAGE -->
+  <div id="page-customers" class="page">
+    <div class="header">
+      <h2>👥 Customer</h2>
+      <div class="header-search">
+        <svg width="16" height="16" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="cust-search" type="text" placeholder="Cari nama / nomor HP..." oninput="renderCustomers()"/>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="section-top" style="padding:0">
+        <p id="cust-count" style="font-size:13px;color:#94A3B8"></p>
+        <button class="btn-sm" onclick="openCustModal()">+ Tambah</button>
+      </div>
+      <div id="customer-list" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- SALES PAGE -->
+  <div id="page-sales" class="page">
+    <div class="header">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>📈 Sales Harian</h2>
+        <button onclick="openTxModal()" style="background:rgba(255,255,255,.25);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit">+ Transaksi</button>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <h3 style="font-size:14px;font-weight:800;margin-bottom:4px">📊 Grafik 7 Hari Terakhir</h3>
+        <div id="sales-chart" class="barchart"></div>
+        <div class="sales-summary" id="sales-summary"></div>
+      </div>
+      <div id="sales-list"></div>
+    </div>
+  </div>
+
+  <!-- FOLLOWUP PAGE -->
+  <div id="page-followup" class="page">
+    <div class="header">
+      <h2 style="margin-bottom:14px">🔔 Follow Up</h2>
+      <div class="filter-tabs" id="fu-filter-tabs">
+        <button class="filter-tab active" data-filter="all" onclick="setFuFilter('all',this)">Semua</button>
+        <button class="filter-tab" data-filter="7" onclick="setFuFilter('7',this)">7-30 Hari</button>
+        <button class="filter-tab" data-filter="30" onclick="setFuFilter('30',this)">30+ Hari</button>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="card-grid" id="fu-stats"></div>
+      <div id="fu-list"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav">
+    <button class="nav-item active" data-page="home" onclick="goPage('home',this)">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Beranda
+    </button>
+    <button class="nav-item" data-page="customers" onclick="goPage('customers',this)">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Customer
+    </button>
+    <button class="nav-item" data-page="sales" onclick="goPage('sales',this)">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Sales
+    </button>
+    <button class="nav-item" data-page="followup" onclick="goPage('followup',this)">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Follow Up
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button id="fab" onclick="openTxModal()">
+    <svg width="24" height="24" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  MODALS                                    -->
+<!-- ═══════════════════════════════════════════ -->
+
+<!-- TX Modal -->
+<div id="tx-modal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Tambah Transaksi</span>
+      <button class="modal-close" onclick="closeTxModal()">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Customer *</label>
+      <select id="tx-customer"></select>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Nominal (Rp) *</label>
+      <input id="tx-nominal" type="number" placeholder="Contoh: 150000"/>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Tanggal *</label>
+      <input id="tx-date" type="date"/>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Catatan</label>
+      <input id="tx-note" type="text" placeholder="Opsional..."/>
+    </div>
+    <div id="tx-error" class="error-box" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-gray" onclick="closeTxModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveTx()" style="flex:2">
+        <svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Simpan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div id="cust-modal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="cust-modal-title">Tambah Customer</span>
+      <button class="modal-close" onclick="closeCustModal()">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <input type="hidden" id="cust-edit-id"/>
+    <div class="input-group">
+      <label class="input-label">Nama Customer *</label>
+      <input id="cust-nama" type="text" placeholder="Nama lengkap"/>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Nomor WhatsApp</label>
+      <input id="cust-hp" type="tel" placeholder="6281234567890 (tanpa +)"/>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Catatan</label>
+      <textarea id="cust-catatan" placeholder="Info tambahan..."></textarea>
+    </div>
+    <div id="cust-error" class="error-box" style="display:none"></div>
+    <div class="btn-row">
+      <button class="btn btn-gray" onclick="closeCustModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveCust()" style="flex:2">
+        <svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Simpan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Detail Modal -->
+<div id="detail-modal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Detail Customer</span>
+      <button class="modal-close" onclick="closeDetailModal()">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="detail-avatar">
+      <div id="detail-avatar"></div>
+      <h3 class="detail-name" id="detail-name"></h3>
+      <p class="detail-phone" id="detail-phone"></p>
+    </div>
+    <div class="detail-stat-grid" id="detail-stats"></div>
+    <div id="detail-note"></div>
+    <div class="detail-actions" id="detail-actions"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DB & HELPERS
+// ═══════════════════════════════════════════
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)||'null'); } catch { return null; } },
+  set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+  init() {
+    if (!DB.get('crm_users')) DB.set('crm_users', []);
+    if (!DB.get('crm_customers')) DB.set('crm_customers', []);
+    if (!DB.get('crm_transactions')) DB.set('crm_transactions', []);
+  }
+};
+
+const genId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const todayStr = () => new Date().toISOString().slice(0,10);
+const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '-';
+const fmtCur = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(n||0);
+const daysDiff = d => d ? Math.floor((Date.now()-new Date(d))/86400000) : 999;
+
+const hashPass = async pass => {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass+'crm_salt_umkm'));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+};
+
+const AVATAR_COLORS = ['#0F766E','#0284C7','#7C3AED','#DB2777','#EA580C','#65A30D'];
+function avatarColor(name) { return AVATAR_COLORS[(name||'?').charCodeAt(0)%AVATAR_COLORS.length]; }
+function avatarInitials(name) { return (name||'?').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase(); }
+function makeAvatar(name, size=36) {
+  const d = document.createElement('div');
+  d.className = 'avatar';
+  d.style.cssText = `width:${size}px;height:${size}px;background:${avatarColor(name)};font-size:${Math.round(size*.35)}px`;
+  d.textContent = avatarInitials(name);
+  return d;
+}
+function makeAvatarHTML(name, size=36) {
+  return `<div class="avatar" style="width:${size}px;height:${size}px;background:${avatarColor(name)};font-size:${Math.round(size*.35)}px">${avatarInitials(name)}</div>`;
+}
+
+// SVG icons as strings
+const ICONS = {
+  edit: `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash: `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>`,
+  wa: `<svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.999 2C6.477 2 2 6.477 2 12c0 1.887.518 3.655 1.419 5.168L2 22l4.98-1.399A9.945 9.945 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" fill-rule="evenodd" clip-rule="evenodd"/></svg>`,
+  check: `<svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+};
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let currentUser = null;
+let fuFilter = 'all';
+const TARGET = 1000000;
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+let authMode = 'login';
+
+function switchAuthTab(mode) {
+  authMode = mode;
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.textContent.trim()===(mode==='login'?'Masuk':'Daftar')));
+  document.getElementById('auth-nama-group').style.display = mode==='register'?'block':'none';
+  document.getElementById('auth-btn').textContent = mode==='login'?'Masuk':'Daftar Sekarang';
+  document.getElementById('auth-pass').placeholder = mode==='register'?'Min. 6 karakter':'Password Anda';
+  hideErr('auth-error');
+}
+
+async function doAuth() {
+  const email = document.getElementById('auth-email').value.trim().toLowerCase();
+  const pass = document.getElementById('auth-pass').value;
+  const nama = document.getElementById('auth-nama').value.trim();
+  hideErr('auth-error');
+
+  if (authMode==='login') {
+    if (!email||!pass) return showErr('auth-error','Email dan password wajib diisi.');
+    const users = DB.get('crm_users')||[];
+    const hash = await hashPass(pass);
+    const user = users.find(u=>u.email===email&&u.password===hash);
+    if (!user) return showErr('auth-error','Email atau password salah.');
+    const token = {uid:user.id,nama:user.nama,email:user.email,exp:Date.now()+86400000*7};
+    DB.set('crm_token', token);
+    loginSuccess(token);
+  } else {
+    if (!nama||!email||!pass) return showErr('auth-error','Semua field wajib diisi.');
+    if (pass.length<6) return showErr('auth-error','Password minimal 6 karakter.');
+    const users = DB.get('crm_users')||[];
+    if (users.find(u=>u.email===email)) return showErr('auth-error','Email sudah terdaftar.');
+    const hash = await hashPass(pass);
+    const user = {id:genId(),nama,email,password:hash};
+    DB.set('crm_users',[...users,user]);
+    const token = {uid:user.id,nama:user.nama,email:user.email,exp:Date.now()+86400000*7};
+    DB.set('crm_token',token);
+    loginSuccess(token);
+  }
+}
+
+function loginSuccess(token) {
+  currentUser = token;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  goPage('home', document.querySelector('.nav-item[data-page="home"]'));
+  renderHome();
+}
+
+function doLogout() {
+  DB.set('crm_token', null);
+  currentUser = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-email').value='';
+  document.getElementById('auth-pass').value='';
+}
+
+function toggleEye(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const show = inp.type==='password';
+  inp.type = show?'text':'password';
+  btn.innerHTML = show
+    ? `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>`
+    : `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (id==='home') renderHome();
+  if (id==='customers') renderCustomers();
+  if (id==='sales') renderSales();
+  if (id==='followup') renderFollowUp();
+}
+
+// ═══════════════════════════════════════════
+// HELPERS UI
+// ═══════════════════════════════════════════
+function showErr(id, msg) { const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; }
+function hideErr(id) { const el=document.getElementById(id); if(el){ el.style.display='none'; el.textContent=''; } }
+function el(id) { return document.getElementById(id); }
+
+function renderBarChart(containerId, data) {
+  const c = el(containerId);
+  if (!c) return;
+  const max = Math.max(...data.map(d=>d.v), 1);
+  c.innerHTML = data.map((d,i)=>`
+    <div class="barchart-col">
+      <div class="barchart-bar${i===data.length-1?' current':''}" style="height:${Math.max((d.v/max)*64,d.v>0?4:2)}px"></div>
+      <span class="barchart-label">${d.l}</span>
+    </div>`).join('');
+}
+
+function getChartData(txs) {
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date(); d.setDate(d.getDate()-(6-i));
+    const ds=d.toISOString().slice(0,10);
+    const l=d.toLocaleDateString('id-ID',{weekday:'short'}).slice(0,2);
+    const v=txs.filter(t=>t.tanggal===ds).reduce((a,t)=>a+t.nominal,0);
+    return {l,v,ds};
+  });
+}
+
+// ═══════════════════════════════════════════
+// HOME PAGE
+// ═══════════════════════════════════════════
+function renderHome() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  const txs = (DB.get('crm_transactions')||[]).filter(t=>t.uid===uid);
+  const custs = (DB.get('crm_customers')||[]).filter(c=>c.uid===uid);
+  const ts = todayStr();
+  const yest = new Date(); yest.setDate(yest.getDate()-1);
+  const ys = yest.toISOString().slice(0,10);
+  const todayTotal = txs.filter(t=>t.tanggal===ts).reduce((a,t)=>a+t.nominal,0);
+  const yesterdayTotal = txs.filter(t=>t.tanggal===ys).reduce((a,t)=>a+t.nominal,0);
+  const followup = custs.filter(c=>daysDiff(c.terakhir_belanja)>=7).length;
+  const pctChange = yesterdayTotal>0 ? Math.round(((todayTotal-yesterdayTotal)/yesterdayTotal)*100) : null;
+
+  // Header
+  el('home-date').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+  el('home-greeting').textContent = `Halo, ${currentUser.nama.split(' ')[0]}! 👋`;
+  el('home-today-total').textContent = fmtCur(todayTotal);
+
+  // Stat cards
+  const pctText = pctChange!==null ? (pctChange>=0?`▲ ${pctChange}% dari kemarin`:`▼ ${Math.abs(pctChange)}% dari kemarin`) : 'Belum ada data kemarin';
+  const pctColor = pctChange!==null && pctChange>=0 ? '#10B981' : '#EF4444';
+  const targetPct = Math.min(100, Math.round((todayTotal/TARGET)*100));
+  el('home-stats').innerHTML = `
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><p class="stat-label">Sales Hari Ini</p><p class="stat-value">${fmtCur(todayTotal)}</p><p class="stat-sub" style="color:${pctColor}">${pctText}</p></div>
+        <div class="icon-box"><svg width="16" height="16" fill="none" stroke="#0F766E" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><p class="stat-label">Total Customer</p><p class="stat-value">${custs.length}</p><p class="stat-sub" style="color:#94A3B8">Customer terdaftar</p></div>
+        <div class="icon-box"><svg width="16" height="16" fill="none" stroke="#0F766E" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><p class="stat-label">Perlu Follow Up</p><p class="stat-value">${followup}</p><p class="stat-sub" style="color:${followup>0?'#F59E0B':'#10B981'}">Tidak belanja ≥7 hari</p></div>
+        <div class="icon-box"><svg width="16" height="16" fill="none" stroke="#0F766E" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><p class="stat-label">Target Harian</p><p class="stat-value">${targetPct}%</p><p class="stat-sub" style="color:#94A3B8">${fmtCur(TARGET)}</p></div>
+        <div class="icon-box"><svg width="16" height="16" fill="none" stroke="#0F766E" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      </div>
+    </div>`;
+
+  // Progress
+  el('home-progress').innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-row"><span class="progress-label">Omzet Hari Ini</span><span class="progress-pct">${targetPct}%</span></div>
+      <div class="progress-track"><div class="progress-bar" style="width:${targetPct}%"></div></div>
+      <div class="progress-vals"><span>${fmtCur(todayTotal)}</span><span>Target: ${fmtCur(TARGET)}</span></div>
+    </div>`;
+
+  // Chart
+  const chartData = getChartData(txs);
+  renderBarChart('home-chart', chartData);
+
+  // Follow up alert
+  el('home-followup-alert').innerHTML = followup>0 ? `
+    <div class="alert alert-warn">
+      <span style="font-size:20px">⚠️</span>
+      <div><p class="alert-text">${followup} Customer Perlu Difollow Up!</p><p class="alert-sub">Buka tab Follow Up untuk detail</p></div>
+    </div>` : '';
+
+  // Recent tx
+  const recentTx = [...txs].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,5);
+  if (recentTx.length===0) {
+    el('home-recent-tx').innerHTML = `<div class="empty"><p>Belum ada transaksi</p><button class="btn-sm" onclick="openTxModal()" style="margin-top:10px">+ Tambah Sekarang</button></div>`;
+  } else {
+    el('home-recent-tx').innerHTML = recentTx.map(t=>{
+      const cust = custs.find(c=>c.id===t.customer_id)||{nama:'?'};
+      return `<div class="tx-row">
+        <div style="display:flex;align-items:center;gap:10px">
+          ${makeAvatarHTML(cust.nama,34)}
+          <div><p style="font-weight:700;font-size:14px">${cust.nama}</p><p style="font-size:12px;color:#94A3B8">${fmtDate(t.tanggal)}</p></div>
+        </div>
+        <span class="tx-amount">${fmtCur(t.nominal)}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ═══════════════════════════════════════════
+// CUSTOMERS PAGE
+// ═══════════════════════════════════════════
+function renderCustomers() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  const q = (el('cust-search')||{}).value||'';
+  const custs = (DB.get('crm_customers')||[]).filter(c=>c.uid===uid)
+    .filter(c=>c.nama.toLowerCase().includes(q.toLowerCase())||(c.no_hp||'').includes(q));
+  el('cust-count').textContent = `${custs.length} customer`;
+  if (custs.length===0) {
+    el('customer-list').innerHTML = `<div class="empty"><div class="empty-icon">👥</div><p>Belum ada customer</p></div>`;
+    return;
+  }
+  el('customer-list').innerHTML = custs.map(c=>{
+    const days = daysDiff(c.terakhir_belanja);
+    const status = days>=30 ? {label:'30+ hari',color:'#EF4444',bg:'#FEE2E2'} : days>=7 ? {label:'7+ hari',color:'#F59E0B',bg:'#FEF3C7'} : {label:'Aktif',color:'#10B981',bg:'#D1FAE5'};
+    return `<div class="card" style="cursor:pointer" onclick="openDetailModal('${c.id}')">
+      <div class="cust-card">
+        <div class="cust-info">
+          ${makeAvatarHTML(c.nama,36)}
+          <div>
+            <p style="font-size:15px;font-weight:800;color:#1E293B">${c.nama}</p>
+            <p style="font-size:13px;color:#94A3B8;margin:2px 0">${c.no_hp||'No. HP belum diisi'}</p>
+            <span class="badge" style="background:${status.bg};color:${status.color}">${status.label}</span>
+          </div>
+        </div>
+        <div class="cust-meta">
+          <p class="cust-total">${fmtCur(c.total_belanja)}</p>
+          <p class="cust-txcount">${c.jumlah_transaksi} transaksi</p>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// SALES PAGE
+// ═══════════════════════════════════════════
+function renderSales() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  const txs = (DB.get('crm_transactions')||[]).filter(t=>t.uid===uid);
+  const custs = (DB.get('crm_customers')||[]).filter(c=>c.uid===uid);
+
+  // Chart
+  const chartData = getChartData(txs);
+  renderBarChart('sales-chart', chartData);
+  const weekTotal = chartData.reduce((a,d)=>a+d.v,0);
+  el('sales-summary').innerHTML = `
+    <div class="sales-sum-item"><p class="sales-sum-label">Total Minggu Ini</p><p class="sales-sum-val">${fmtCur(weekTotal)}</p></div>
+    <div class="sales-sum-item"><p class="sales-sum-label">Rata-rata/Hari</p><p class="sales-sum-val">${fmtCur(Math.round(weekTotal/7))}</p></div>`;
+
+  // Group by date
+  const sorted = [...txs].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  const groups = {};
+  sorted.forEach(t=>{ if(!groups[t.tanggal]) groups[t.tanggal]=[]; groups[t.tanggal].push(t); });
+
+  if (Object.keys(groups).length===0) {
+    el('sales-list').innerHTML = `<div class="empty"><div class="empty-icon">📈</div><p>Belum ada transaksi</p></div>`;
+    return;
+  }
+  el('sales-list').innerHTML = Object.keys(groups).sort((a,b)=>b.localeCompare(a)).map(date=>{
+    const dayTxs = groups[date];
+    const total = dayTxs.reduce((a,t)=>a+t.nominal,0);
+    return `<div class="card">
+      <div class="sales-day-header">
+        <div><p style="font-size:13px;font-weight:700;color:#475569">${fmtDate(date)}</p><p style="font-size:11px;color:#94A3B8">${dayTxs.length} transaksi</p></div>
+        <span class="sales-day-total">${fmtCur(total)}</span>
+      </div>
+      ${dayTxs.map(t=>{
+        const cust = custs.find(c=>c.id===t.customer_id)||{nama:'?'};
+        return `<div class="sales-row">
+          <div class="sales-row-left">
+            ${makeAvatarHTML(cust.nama,30)}
+            <div><p style="font-size:13px;font-weight:700">${cust.nama}</p>${t.catatan?`<p style="font-size:11px;color:#94A3B8">${t.catatan}</p>`:''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-weight:800;color:#0F766E">${fmtCur(t.nominal)}</span>
+            <button class="del-tx-btn" onclick="deleteTx('${t.id}','${t.customer_id}',${t.nominal},'${t.tanggal}')">${ICONS.trash}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// FOLLOW UP PAGE
+// ═══════════════════════════════════════════
+let fuFilterVal = 'all';
+function setFuFilter(val, btn) {
+  fuFilterVal = val;
+  document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFollowUp();
+}
+
+function renderFollowUp() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  const custs = (DB.get('crm_customers')||[]).filter(c=>c.uid===uid&&daysDiff(c.terakhir_belanja)>=7);
+
+  // Stats
+  const c7 = custs.filter(c=>daysDiff(c.terakhir_belanja)<30).length;
+  const c30 = custs.filter(c=>daysDiff(c.terakhir_belanja)>=30).length;
+  el('fu-stats').innerHTML = `
+    <div class="stat-card fu-stat-warn"><p class="stat-label" style="color:#92400E">TIDAK BELANJA 7+ HARI</p><p style="font-size:28px;font-weight:900;color:#92400E">${c7}</p></div>
+    <div class="stat-card fu-stat-danger"><p class="stat-label" style="color:#991B1B">TIDAK BELANJA 30+ HARI</p><p style="font-size:28px;font-weight:900;color:#991B1B">${c30}</p></div>`;
+
+  let filtered = custs;
+  if (fuFilterVal==='7') filtered = custs.filter(c=>daysDiff(c.terakhir_belanja)>=7&&daysDiff(c.terakhir_belanja)<30);
+  if (fuFilterVal==='30') filtered = custs.filter(c=>daysDiff(c.terakhir_belanja)>=30);
+  filtered = [...filtered].sort((a,b)=>daysDiff(b.terakhir_belanja)-daysDiff(a.terakhir_belanja));
+
+  if (filtered.length===0) {
+    el('fu-list').innerHTML = `<div class="empty"><div class="empty-icon">🎉</div><p style="font-weight:700">Semua customer masih aktif!</p></div>`;
+    return;
+  }
+  el('fu-list').innerHTML = filtered.map(c=>{
+    const days = daysDiff(c.terakhir_belanja);
+    const isUrgent = days>=30;
+    const borderColor = isUrgent?'#EF4444':'#F59E0B';
+    const badgeBg = isUrgent?'#FEE2E2':'#FEF3C7';
+    const badgeColor = isUrgent?'#EF4444':'#F59E0B';
+    const waMsg = encodeURIComponent(`Halo ${c.nama}! Kami kangen kamu 😊 Sudah ${days} hari tidak belanja. Ada yang bisa kami bantu? Yuk mampir lagi!`);
+    return `<div class="card fu-card" style="border-left-color:${borderColor}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div style="display:flex;gap:10px;align-items:center">
+          ${makeAvatarHTML(c.nama,36)}
+          <div>
+            <p style="font-size:15px;font-weight:800;color:#1E293B">${c.nama}</p>
+            <p style="font-size:12px;color:#94A3B8;margin-top:2px">Terakhir: ${fmtDate(c.terakhir_belanja)}</p>
+          </div>
+        </div>
+        <span class="badge" style="background:${badgeBg};color:${badgeColor}">${days} hari</span>
+      </div>
+      <div class="fu-meta">
+        <span>Total: <b style="color:#1E293B">${fmtCur(c.total_belanja)}</b></span>
+        <span>${c.jumlah_transaksi} transaksi</span>
+      </div>
+      ${c.no_hp
+        ? `<a href="https://wa.me/${c.no_hp}?text=${waMsg}" target="_blank" rel="noreferrer" class="btn btn-wa">${ICONS.wa} Chat di WhatsApp</a>`
+        : `<div class="no-hp-box">No. HP belum diisi</div>`}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// TRANSACTION MODAL
+// ═══════════════════════════════════════════
+function openTxModal() {
+  const uid = currentUser.uid;
+  const custs = (DB.get('crm_customers')||[]).filter(c=>c.uid===uid);
+  el('tx-customer').innerHTML = `<option value="">-- Pilih Customer --</option>` +
+    custs.map(c=>`<option value="${c.id}">${c.nama}</option>`).join('');
+  el('tx-nominal').value = '';
+  el('tx-date').value = todayStr();
+  el('tx-note').value = '';
+  hideErr('tx-error');
+  el('tx-modal').style.display = 'flex';
+}
+function closeTxModal() { el('tx-modal').style.display='none'; }
+
+async function saveTx() {
+  const custId = el('tx-customer').value;
+  const nominal = parseFloat(el('tx-nominal').value);
+  const date = el('tx-date').value;
+  const note = el('tx-note').value.trim();
+  hideErr('tx-error');
+  if (!custId) return showErr('tx-error','Pilih customer.');
+  if (!nominal||isNaN(nominal)||nominal<=0) return showErr('tx-error','Nominal tidak valid.');
+
+  const tx = {id:genId(), uid:currentUser.uid, customer_id:custId, nominal, tanggal:date, catatan:note};
+  const txs = DB.get('crm_transactions')||[];
+  DB.set('crm_transactions',[...txs,tx]);
+
+  const custs = DB.get('crm_customers')||[];
+  DB.set('crm_customers', custs.map(c=>c.id===custId ? {
+    ...c,
+    total_belanja:(c.total_belanja||0)+nominal,
+    jumlah_transaksi:(c.jumlah_transaksi||0)+1,
+    terakhir_belanja: date>(c.terakhir_belanja||'')?date:c.terakhir_belanja
+  } : c));
+
+  closeTxModal();
+  const activePage = document.querySelector('.page.active').id.replace('page-','');
+  if (activePage==='home') renderHome();
+  if (activePage==='sales') renderSales();
+  if (activePage==='customers') renderCustomers();
+  if (activePage==='followup') renderFollowUp();
+}
+
+function deleteTx(txId, custId, nominal, tanggal) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  const txs = (DB.get('crm_transactions')||[]).filter(t=>t.id!==txId);
+  DB.set('crm_transactions', txs);
+  const remaining = txs.filter(t=>t.customer_id===custId);
+  const lastBelanja = remaining.length>0 ? remaining.sort((a,b)=>b.tanggal.localeCompare(a.tanggal))[0].tanggal : null;
+  const custs = DB.get('crm_customers')||[];
+  DB.set('crm_customers', custs.map(c=>c.id===custId?{...c,
+    total_belanja:Math.max(0,(c.total_belanja||0)-nominal),
+    jumlah_transaksi:Math.max(0,(c.jumlah_transaksi||0)-1),
+    terakhir_belanja:lastBelanja
+  }:c));
+  renderSales();
+}
+
+// ═══════════════════════════════════════════
+// CUSTOMER MODAL
+// ═══════════════════════════════════════════
+function openCustModal(custId) {
+  el('cust-edit-id').value = custId||'';
+  if (custId) {
+    const c = (DB.get('crm_customers')||[]).find(x=>x.id===custId);
+    if (!c) return;
+    el('cust-modal-title').textContent = 'Edit Customer';
+    el('cust-nama').value = c.nama;
+    el('cust-hp').value = c.no_hp||'';
+    el('cust-catatan').value = c.catatan||'';
+  } else {
+    el('cust-modal-title').textContent = 'Tambah Customer';
+    el('cust-nama').value = '';
+    el('cust-hp').value = '';
+    el('cust-catatan').value = '';
+  }
+  hideErr('cust-error');
+  el('cust-modal').style.display='flex';
+}
+function closeCustModal() { el('cust-modal').style.display='none'; }
+
+function saveCust() {
+  const nama = el('cust-nama').value.trim();
+  const hp = el('cust-hp').value.trim();
+  const catatan = el('cust-catatan').value.trim();
+  const editId = el('cust-edit-id').value;
+  hideErr('cust-error');
+  if (!nama) return showErr('cust-error','Nama wajib diisi.');
+  const custs = DB.get('crm_customers')||[];
+  if (editId) {
+    DB.set('crm_customers', custs.map(c=>c.id===editId?{...c,nama,no_hp:hp,catatan}:c));
+  } else {
+    DB.set('crm_customers',[...custs,{id:genId(),uid:currentUser.uid,nama,no_hp:hp,catatan,total_belanja:0,jumlah_transaksi:0,terakhir_belanja:null}]);
+  }
+  closeCustModal();
+  closeDetailModal();
+  renderCustomers();
+}
+
+// ═══════════════════════════════════════════
+// CUSTOMER DETAIL MODAL
+// ═══════════════════════════════════════════
+function openDetailModal(custId) {
+  const c = (DB.get('crm_customers')||[]).find(x=>x.id===custId);
+  if (!c) return;
+  const days = daysDiff(c.terakhir_belanja);
+
+  el('detail-avatar').innerHTML = makeAvatarHTML(c.nama, 60);
+  el('detail-name').textContent = c.nama;
+  el('detail-phone').textContent = c.no_hp||'';
+  el('detail-stats').innerHTML = [
+    {l:'Total Belanja',v:fmtCur(c.total_belanja)},
+    {l:'Transaksi',v:c.jumlah_transaksi},
+    {l:'Terakhir Belanja',v:c.terakhir_belanja?`${days}h lalu`:'-'},
+  ].map(m=>`<div class="mini-stat"><p class="mini-stat-label">${m.l}</p><p class="mini-stat-val">${m.v}</p></div>`).join('');
+  el('detail-note').innerHTML = c.catatan?`<div class="detail-note"><b>Catatan:</b> ${c.catatan}</div>`:'';
+  el('detail-actions').innerHTML = `
+    ${c.no_hp?`<a href="https://wa.me/${c.no_hp}" target="_blank" rel="noreferrer" class="btn btn-wa">${ICONS.wa} WhatsApp</a>`:''}
+    <button class="btn btn-secondary" onclick="closeDetailModal();openCustModal('${c.id}')">${ICONS.edit} Edit</button>
+    <button class="btn btn-danger" onclick="deleteCust('${c.id}')">${ICONS.trash} Hapus</button>`;
+  el('detail-modal').style.display='flex';
+}
+function closeDetailModal() { el('detail-modal').style.display='none'; }
+
+function deleteCust(id) {
+  if (!confirm('Hapus customer ini? Data transaksi juga akan terhapus.')) return;
+  DB.set('crm_customers',(DB.get('crm_customers')||[]).filter(c=>c.id!==id));
+  DB.set('crm_transactions',(DB.get('crm_transactions')||[]).filter(t=>t.customer_id!==id));
+  closeDetailModal();
+  renderCustomers();
+}
+
+// ═══════════════════════════════════════════
+// CLOSE MODALS ON OVERLAY CLICK
+// ═══════════════════════════════════════════
+['tx-modal','cust-modal','detail-modal'].forEach(id=>{
+  el(id).addEventListener('click', e=>{ if(e.target.id===id) e.target.style.display='none'; });
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+DB.init();
+const savedToken = DB.get('crm_token');
+if (savedToken && savedToken.exp > Date.now()) {
+  loginSuccess(savedToken);
+}
+</script>
+</body>
+</html>
